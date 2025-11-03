@@ -1,0 +1,123 @@
+﻿@model List<new_HW3_u24892859.ViewModels.ProductReportViewModel>
+
+
+
+@{
+    ViewBag.Title = "Reports";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Reports</h2>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h4>Report Data</h4>
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Brand</th>
+                    <th>Category</th>
+                    <th>Total Orders</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in ViewBag.ReportData)
+                {
+                    <tr>
+                        <td>@item.ProductName</td>
+                        <td>@item.BrandName</td>
+                        <td>@item.CategoryName</td>
+                        <td>@item.TotalOrders</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="col-md-6">
+        <h4>Graphical Report</h4>
+        <canvas id="reportChart" width="400" height="300"></canvas>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h4>Save Report</h4>
+        @using (Html.BeginForm("SaveReport", "Report", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            <div class="form-group">
+                <label>File Name</label>
+                <input type="text" name="fileName" class="form-control" required />
+            </div>
+            <div class="form-group">
+                <label>File Type</label>
+                <select name="fileType" class="form-control">
+                    <option value="csv">CSV</option>
+                    <option value="txt">TXT</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary mt-2">Save</button>
+        }
+    </div>
+
+    <div class="col-md-6">
+        <h4>Document Archive</h4>
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>File Name</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var file in ViewBag.SavedReports)
+                {
+                    <tr>
+                        <td>@file</td>
+                        <td>
+                            <a href="@Url.Action("Download", "Report", new { fileName = file })" class="btn btn-success btn-sm">Download</a>
+                            @using (Html.BeginForm("DeleteFile", "Report", FormMethod.Post, new { @style = "display:inline" }))
+                            {
+                                <input type="hidden" name="fileName" value="@file" />
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section scripts{
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        var ctx = document.getElementById('reportChart').getContext('2d');
+        var reportData = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.ReportData));
+
+        var labels = reportData.map(r => r.ProductName);
+        var data = reportData.map(r => r.TotalOrders);
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Total Orders',
+                    data: data,
+                    backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+    </script>
+}

@@ -1,0 +1,159 @@
+﻿@model new_HW3_u24892859.Models.HomeViewModel
+@{
+    ViewBag.Title = "Home";
+}
+
+<div class="container mt-4">
+
+    <h1 class="mb-4">Bike Store Dashboard</h1>
+
+    <!-- Products Filter -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <label for="brandFilter" class="form-label">Filter by Brand</label>
+            @Html.DropDownListFor(m => m.SelectedBrandId, Model.BrandSelectList, "All Brands", new { @class = "form-select", id = "brandFilter" })
+        </div>
+        <div class="col-md-3">
+            <label for="categoryFilter" class="form-label">Filter by Category</label>
+            @Html.DropDownListFor(m => m.SelectedCategoryId, Model.CategorySelectList, "All Categories", new { @class = "form-select", id = "categoryFilter" })
+        </div>
+        <div class="col-md-3 align-self-end">
+            <button class="btn btn-primary" id="filterBtn">Apply Filter</button>
+        </div>
+    </div>
+
+    <div class="row">
+
+        <!-- Staff Section -->
+        <div class="col-md-4">
+            <h3>Staff</h3>
+            <button class="btn btn-success mb-2" data-bs-toggle="modal" data-bs-target="#createStaffModal">Create Staff</button>
+            <ul class="list-group">
+                @foreach (var staff in Model.StaffList)
+                {
+                    <li class="list-group-item">
+                        <strong>@staff.first_name @staff.last_name</strong><br />
+                        Email: @staff.email<br />
+                        Phone: @staff.phone
+                    </li>
+                }
+            </ul>
+        </div>
+
+        <!-- Customers Section -->
+        <div class="col-md-4">
+            <h3>Customers</h3>
+            <button class="btn btn-success mb-2" data-bs-toggle="modal" data-bs-target="#createCustomerModal">Create Customer</button>
+            <ul class="list-group">
+                @foreach (var customer in Model.CustomerList)
+                {
+                    <li class="list-group-item">
+                        <strong>@customer.first_name @customer.last_name</strong><br />
+                        Email: @customer.email<br />
+                        Phone: @customer.phone
+                    </li>
+                }
+            </ul>
+        </div>
+
+        <!-- Products Section -->
+        <div class="col-md-4">
+            <h3>Products</h3>
+            <ul class="list-group">
+                @foreach (var product in Model.ProductList)
+                {
+                    <li class="list-group-item">
+                        <strong>@product.product_name</strong><br />
+                        Brand: @product.brands.brand_name<br />
+                        Category: @product.categories.category_name<br />
+                        Price: @product.list_price.ToString("C")
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Create Staff Modal -->
+<div class="modal fade" id="createStaffModal" tabindex="-1" aria-labelledby="createStaffLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="CreateStaff" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="createStaffLabel">Create Staff</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">First Name</label>
+                        <input type="text" name="first_name" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Last Name</label>
+                        <input type="text" name="last_name" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Phone</label>
+                        <input type="text" name="phone" class="form-control" required />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Create</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Create Customer Modal -->
+<div class="modal fade" id="createCustomerModal" tabindex="-1" aria-labelledby="createCustomerLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="CreateCustomer" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="createCustomerLabel">Create Customer</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">First Name</label>
+                        <input type="text" name="first_name" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Last Name</label>
+                        <input type="text" name="last_name" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Phone</label>
+                        <input type="text" name="phone" class="form-control" required />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Create</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        // Simple filter button functionality
+        document.getElementById("filterBtn").addEventListener("click", function () {
+            var brandId = document.getElementById("brandFilter").value;
+            var categoryId = document.getElementById("categoryFilter").value;
+            // For now, just reload page with query params (you can later handle async filtering in controller)
+            window.location.href = `/?SelectedBrandId=${brandId}&SelectedCategoryId=${categoryId}`;
+        });
+    </script>
+}

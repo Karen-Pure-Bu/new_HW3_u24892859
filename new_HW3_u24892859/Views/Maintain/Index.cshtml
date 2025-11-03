@@ -1,0 +1,118 @@
+﻿@model new_HW3_u24892859.Controllers.MaintainViewModel
+@{
+    ViewBag.Title = "Maintain Records";
+}
+
+<h1>Maintain Records</h1>
+<p class="lead">Edit, update, or delete staff, customers, and products using modals.</p>
+
+<div class="row">
+    <!-- STAFF TABLE -->
+    <section class="col-md-12 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <strong>Staff</strong>
+                @Html.ActionLink("Create Staff", "#", null, new { @class = "btn btn-sm btn-success", @data_bs_toggle = "modal", @data_bs_target = "#createStaffModal" })
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Store</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var s in Model.StaffList)
+                            {
+                                <tr>
+                                    <td>@(s.first_name + " " + s.last_name)</td>
+                                    <td>@s.email</td>
+                                    <td>@s.phone</td>
+                                    <td>@(s.stores != null ? s.stores.store_name : "-")</td>
+                                    <td>
+                                        <a href="#" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#editStaffModal-@s.staff_id">Edit</a>
+                                        <a href="#" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteStaffModal-@s.staff_id">Delete</a>
+                                    </td>
+                                </tr>
+
+                                <!-- Edit Staff Modal -->
+                                <div class="modal fade" id="editStaffModal-@s.staff_id" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog modal-lg">
+                                        <div class="modal-content">
+                                            @using (Html.BeginForm("Edit", "staffs", FormMethod.Post))
+                                            {
+                                                @Html.AntiForgeryToken()
+                                                @Html.Hidden("staff_id", s.staff_id)
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title">Edit Staff: @(s.first_name + " " + s.last_name)</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <div class="row g-2">
+                                                        <div class="col-md-6">
+                                                            @Html.Label("First name")
+                                                            @Html.TextBox("first_name", s.first_name, new { @class = "form-control" })
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            @Html.Label("Last name")
+                                                            @Html.TextBox("last_name", s.last_name, new { @class = "form-control" })
+                                                        </div>
+                                                        <div class="col-md-6 mt-2">
+                                                            @Html.Label("Email")
+                                                            @Html.TextBox("email", s.email, new { @class = "form-control" })
+                                                        </div>
+                                                        <div class="col-md-6 mt-2">
+                                                            @Html.Label("Phone")
+                                                            @Html.TextBox("phone", s.phone, new { @class = "form-control" })
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Delete Staff Modal -->
+                                <div class="modal fade" id="deleteStaffModal-@s.staff_id" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            @using (Html.BeginForm("Delete", "staffs", FormMethod.Post))
+                                            {
+                                                @Html.AntiForgeryToken()
+                                                @Html.Hidden("staff_id", s.staff_id)
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title">Confirm Delete</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <p>Are you sure you want to delete staff <strong>@(s.first_name + " " + s.last_name)</strong>?</p>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                    <button type="submit" class="btn btn-danger">Delete</button>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Repeat similar pattern for Customers and Products -->
+    <!-- Customers Section -->
+    <!-- Products Section -->
+</div>
